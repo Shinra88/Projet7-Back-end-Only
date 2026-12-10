@@ -1,5 +1,8 @@
 const mongoose = require('mongoose');
-const uniqueValidator = require('mongoose-unique-validator');
+const uniqueValidatorModule = require('mongoose-unique-validator');
+
+// v6 est un module ESM : l'export se trouve dans .default
+const uniqueValidator = uniqueValidatorModule.default || uniqueValidatorModule;
 
 const userSchema = mongoose.Schema({
   email: { type: String, required: true, unique: true },

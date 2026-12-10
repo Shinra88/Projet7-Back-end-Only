@@ -3,10 +3,13 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
 exports.signup = (req, res, next) => {
+if (typeof req.body.email !== 'string' || typeof req.body.password !== 'string') {
+    return res.status(400).json({error: 'Requête invalide'});
+}
 bcrypt.hash(req.body.password, 10)
     .then(hash => {
         const user = new User({
-            email: req.body.email,
+            email: String(req.body.email),
             password: hash
         });
         user.save()
@@ -17,7 +20,10 @@ bcrypt.hash(req.body.password, 10)
 };
 
 exports.login = (req, res, next) => {
-    User.findOne({email: req.body.email})
+    if (typeof req.body.email !== 'string' || typeof req.body.password !== 'string') {
+        return res.status(400).json({error: 'Requête invalide'});
+    }
+    User.findOne({email: {$eq: req.body.email}})
     .then(user => {
         if(user === null) {
             res.status(401).json({error: 'Paire identifiant/mot de passe incorrect'});
@@ -30,7 +36,7 @@ exports.login = (req, res, next) => {
                 res.status(200).json({
                     userId: user._id,
                     token: jwt.sign({userId: user._id},
-                        'WSKreferpoj24SDPOY3df95SFfjhjeZER56678mFFEASooddDZOLbfse',
+                        process.env.JWT_SECRET,
                         {expiresIn: '24h'}
                     )
                 });
